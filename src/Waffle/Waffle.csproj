@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The app: its entry point (Program.cs), WinUI's app (App.xaml) and the composition root (CompositionRoot.cs) — the
+       one file that knows Domain, Data, Presentation and the windows (Waffle.Views), and puts them together. Builds on
+       Windows only. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Waffle</RootNamespace>
+    <AssemblyName>Waffle</AssemblyName>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="'$(BrandIcon)' != ''">$(BrandIcon)</ApplicationIcon>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- WinAppSDK's resource tooling: without it the app's own PRI stays out of a publish, and the published app fails
+         at launch. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The entry point is the app's own (Program.cs), the same in every build: what a build's installer asks of the app
+         comes before WinUI starts. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <!-- The Windows App SDK brings Windows ML's runtime (40 MB, its own license terms); the app uses no ML, so none of it ships. -->
+    <PackageReference Include="Microsoft.Windows.AI.MachineLearning" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The brand (Brand.props): the icon lands next to the exe as Assets\AppIcon.*, the links in the assembly. -->
+    <Content Include="$(BrandIcon)" Link="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" Condition="'$(BrandIcon)' != ''" />
+    <Content Include="$(BrandIconPng)" Link="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" Condition="'$(BrandIconPng)' != ''" />
+    <AssemblyMetadata Include="Website" Value="$(BrandWebsite)" Condition="'$(BrandWebsite)' != ''" />
+    <!-- Which edition this is — the first line of a saved developer log names it. None in a build without one. -->
+    <AssemblyMetadata Include="Edition" Value="$(BrandEdition)" Condition="'$(BrandEdition)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The licenses of the software the app carries, next to the exe as Licenses\*.txt (Settings ▸ About); a build that
+         carries more adds its own there. -->
+    <Content Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The app's name in a language that writes it its own way (BrandLocalizedName items: Include the language, Name the
+       name) — in the assembly as Name.<language>, for the interface's sentences. -->
+  <Target Name="BrandLocalizedNames" BeforeTargets="GetAssemblyAttributes" Condition="'@(BrandLocalizedName)' != ''">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>Name.%(BrandLocalizedName.Identity)</_Parameter1>
+        <_Parameter2>%(BrandLocalizedName.Name)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+  <Target Name="RequireBrandName" BeforeTargets="BeforeBuild" Condition="'$(BrandName)' == ''">
+    <Error Text="The app has no name: copy Brand.props.example to Brand.props and set BrandName." />
+  </Target>
+  <!-- What the brand adds from outside the repository, if it has any: its project of Settings panes (BrandExtraPanes),
+       and a file of its own compiled in place of BrandComposition.cs (BrandComposition) that hands the composition root
+       those panes, a feature and what its installer asks first — decided when the app is built, so a build without them
+       simply has less. -->
+  <ItemGroup Condition="'$(BrandExtraPanes)' != '' and Exists('$(BrandExtraPanes)')">
+    <ProjectReference Include="$(BrandExtraPanes)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(BrandComposition)' != '' and Exists('$(BrandComposition)')">
+    <Compile Remove="BrandComposition.cs" />
+    <Compile Include="$(BrandComposition)" Link="BrandComposition.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Waffle.Domain/Waffle.Domain.csproj" />
+    <ProjectReference Include="../Waffle.Data/Waffle.Data.csproj" />
+    <ProjectReference Include="../Waffle.Presentation/Waffle.Presentation.csproj" />
+    <ProjectReference Include="../Waffle.Views/Waffle.Views.csproj" />
+  </ItemGroup>
+  <!-- The brand's own build settings (Brand.props ▸ BrandTargets), last — what the shipped app builds beyond this one, decided
+       outside the repository. A clone without them builds this app as it is. -->
+  <Import Project="$(BrandTargets)" Condition="'$(BrandTargets)' != '' and Exists('$(BrandTargets)')" />
+</Project>

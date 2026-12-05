@@ -1,0 +1,33 @@
+<Project>
+  <!-- Copy to Brand.props (next to this file) and fill in your own values. Without that file the libraries and tests
+       build as they are; the app stops and asks for a name. -->
+  <PropertyGroup>
+    <!-- The app's name — the tray icon's tooltip, the windows, and the folder in %LOCALAPPDATA% that keeps its
+         settings. -->
+    <BrandName>Waffle</BrandName>
+
+    <!-- Optional. Left empty, About shows no copyright line and no link. -->
+    <BrandCopyright></BrandCopyright>
+    <BrandWebsite></BrandWebsite>
+
+    <!-- Optional: the app icon, as an .ico (the exe, the tray) and a 256-pixel .png (Settings ▸ About, the title bar).
+         Left empty, the app has Windows' generic icon. -->
+    <BrandIcon></BrandIcon>
+    <BrandIconPng></BrandIconPng>
+
+    <!-- Optional: the app's name in a language that writes it its own way, as items:
+         <ItemGroup><BrandLocalizedName Include="ko" Name="…" /></ItemGroup> after this group. -->
+
+    <!-- Optional: what your build adds to the app — a file of your own compiled in place of
+         src/Waffle/BrandComposition.cs (BrandComposition) whose methods hand the composition root Settings panes of your
+         own (ExtraPanes(): a class that implements Waffle.Views.IExtraPaneProvider, in a project of yours —
+         BrandExtraPanes), a feature of your own (ExtraFeature(): Waffle.Views.IExtraFeature, from the project your
+         build settings reference), and what your installer asks of the app before it starts (Enter). -->
+    <BrandExtraPanes></BrandExtraPanes>
+    <BrandComposition></BrandComposition>
+
+    <!-- Optional: build settings of your own (an .targets file), imported last by the app's project — the projects
+         your feature needs, a package format, files to carry. -->
+    <BrandTargets></BrandTargets>
+  </PropertyGroup>
+</Project>

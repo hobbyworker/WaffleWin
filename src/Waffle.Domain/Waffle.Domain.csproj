@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules: grids and the frames they give, screens, saved layouts and their keys, the corner palette, the settings
+       and what they mean — and the use cases, which are what the outer layers call. The base class library and the
+       coordinate values only; the ports are what the data layer implements. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Waffle.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Waffle.Geometry/Waffle.Geometry.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Waffle.Geometry" />
+    <Using Include="Waffle.Domain.Repositories" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What this layer may not use, beyond what its references already keep out: a use fails the build. The list is the
+         architecture guide's, copied as it is (BannedSymbols.Inner.txt). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="../BannedSymbols.Inner.txt" />
+  </ItemGroup>
+</Project>

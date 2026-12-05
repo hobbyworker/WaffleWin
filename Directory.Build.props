@@ -1,0 +1,19 @@
+<Project>
+  <!-- Settings every project shares. Warnings are errors; formatting is checked by `dotnet format`. -->
+  <!-- The brand — the app's name, icon and links — comes from Brand.props, if there is one (see Brand.props.example). -->
+  <Import Project="$(MSBuildThisFileDirectory)Brand.props" Condition="Exists('$(MSBuildThisFileDirectory)Brand.props')" />
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- The code style rules .editorconfig raises (IDE0072) hold in the build, not only in the editor. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <Product Condition="'$(BrandName)' != ''">$(BrandName)</Product>
+    <Copyright Condition="'$(BrandCopyright)' != ''">$(BrandCopyright)</Copyright>
+    <!-- The app's version, the same as the macOS edition's: three numbers -->
+    <Version>0.9.8</Version>
+  </PropertyGroup>
+</Project>

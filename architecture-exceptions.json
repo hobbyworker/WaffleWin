@@ -1,0 +1,9 @@
+[
+  {
+    "id": "W1",
+    "kind": "limit",
+    "rule": "design",
+    "where": ["src/Waffle.Geometry"],
+    "why": "the base class library has no double-precision point, size or rectangle, and WinRT's needs a Windows target the inner layers don't have; every layer passes these values"
+  }
+]

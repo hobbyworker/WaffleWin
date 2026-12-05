@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the windows show and what they do, in plain values: the view models of Settings, the grid panel and the
+       corner palette at work, the panel's grid as a scale model of the placement, where the palette's tiles go — and
+       the domain's values as the windows see them (Values.cs). It calls the use cases, never a port. No UI framework.
+       The domain stays private to it (PrivateAssets): the windows reference this project, and through it see none of
+       the domain — a window that names a domain type doesn't compile. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Waffle.Presentation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Waffle.Domain/Waffle.Domain.csproj" PrivateAssets="all" />
+    <ProjectReference Include="../Waffle.Geometry/Waffle.Geometry.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Waffle.Geometry" />
+    <InternalsVisibleTo Include="Waffle.Presentation.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What this layer may not use, beyond what its references already keep out: a use fails the build. The inner
+         layers' list is the architecture guide's, copied as it is; this layer's own adds the ports (BannedSymbols.Local.txt). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="../BannedSymbols.Inner.txt" />
+    <AdditionalFiles Include="BannedSymbols.Local.txt" />
+  </ItemGroup>
+</Project>

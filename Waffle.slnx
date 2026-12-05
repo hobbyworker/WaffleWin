@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Waffle.Geometry/Waffle.Geometry.csproj" />
+    <Project Path="src/Waffle.Domain/Waffle.Domain.csproj" />
+    <Project Path="src/Waffle.Data/Waffle.Data.csproj" />
+    <Project Path="src/Waffle.Presentation/Waffle.Presentation.csproj" />
+    <Project Path="src/Waffle.Views/Waffle.Views.csproj" />
+    <Project Path="src/Waffle/Waffle.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Waffle.PortFakes/Waffle.PortFakes.csproj" />
+    <Project Path="tests/Waffle.Domain.Tests/Waffle.Domain.Tests.csproj" />
+    <Project Path="tests/Waffle.Data.Tests/Waffle.Data.Tests.csproj" />
+    <Project Path="tests/Waffle.Presentation.Tests/Waffle.Presentation.Tests.csproj" />
+  </Folder>
+</Solution>

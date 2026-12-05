@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The windows (WinUI 3): the grid panel, Settings, the corner palette and the preview, the tray icon. They show what
+       the presentation gives them and tell it what happened — the presentation only: the domain and the data layer are
+       out of their reach (the presentation keeps the domain private), and a window that names one doesn't compile.
+       Builds on Windows only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Waffle.Views</RootNamespace>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The interface's translations (Strings.cs), one table per language, made from the macOS edition's string catalog -->
+    <None Remove="Translations\*.json" />
+    <EmbeddedResource Include="Translations\*.json" LogicalName="Translations.%(Filename).json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Waffle.Presentation/Waffle.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What this layer may not use, beyond what its references already keep out: a use fails the build. The list is the
+         architecture guide's, copied as it is (BannedSymbols.Views.txt). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="../BannedSymbols.Views.txt" />
+  </ItemGroup>
+</Project>

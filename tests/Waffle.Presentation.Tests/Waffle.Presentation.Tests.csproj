@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Waffle.Presentation/Waffle.Presentation.csproj" />
+    <!-- The presentation keeps the domain to itself; its tests build the use cases it is given, so they name it. -->
+    <ProjectReference Include="../../src/Waffle.Domain/Waffle.Domain.csproj" />
+    <ProjectReference Include="../Waffle.PortFakes/Waffle.PortFakes.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Waffle.Domain" />
+    <Using Include="Waffle.Domain.Repositories" />
+    <Using Include="Waffle.Domain.UseCases" />
+    <Using Include="Waffle.Geometry" />
+    <Using Include="Waffle.PortFakes" />
+  </ItemGroup>
+</Project>
