@@ -14,6 +14,6 @@
     <Product Condition="'$(BrandName)' != ''">$(BrandName)</Product>
     <Copyright Condition="'$(BrandCopyright)' != ''">$(BrandCopyright)</Copyright>
     <!-- The app's version, the same as the macOS edition's: three numbers -->
-    <Version>0.9.8</Version>
+    <Version>0.9.9</Version>
   </PropertyGroup>
 </Project>
