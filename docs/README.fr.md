@@ -9,6 +9,8 @@
   <a href="../LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
 </p>
 
+<p align="center"><a href="https://waffle.hobbyworker.me/fr/">Site web</a> · <a href="https://hobbyworker.me/fr/projects/waffle/">Blog</a> · <a href="mailto:support@hobbyworker.me">Contact</a></p>
+
 <p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <b>Français</b> · <a href="README.hi.md">हिन्दी</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
 
 Waffle est une app Windows qui se loge dans la zone de notification et organise les fenêtres sur une
@@ -41,6 +43,19 @@ les mises à jour.
 - **Exporter, importer et réinitialiser les réglages**, liste des dispositions et raccourcis compris
 - App de la zone de notification, démarrage à l’ouverture de session, mode clair et sombre,
   21 langues
+
+## macOS et Windows
+
+Waffle fonctionne sur macOS et sur Windows. Chaque édition est conçue séparément pour son système, avec les mêmes fonctions.
+
+| Dépôt | GitHub |
+|---|---|
+| **WaffleApple**<br><img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0A84FF?logo=apple&logoColor=white"> <img alt="Universal: Apple Silicon + Intel" src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2B%20Intel-5E5CE6"> <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white"> <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"> | [github.com/hobbyworker/WaffleApple](https://github.com/hobbyworker/WaffleApple) |
+| **WaffleWin**<br><img alt="Windows 10 (2004)+ · 11" src="https://img.shields.io/badge/Windows-10%20(2004)%2B%20·%2011-0078D4?logo=windows&logoColor=white"> <img alt="x64 · ARM64" src="https://img.shields.io/badge/x64%20·%20ARM64-5E5CE6"> <img alt=".NET 10 · WinUI 3" src="https://img.shields.io/badge/.NET%2010-WinUI%203-512BD4?logo=dotnet&logoColor=white"> <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"> | [github.com/hobbyworker/WaffleWin](https://github.com/hobbyworker/WaffleWin) |
+
+## Téléchargement
+
+Obtenez-la dans le [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) ou téléchargez le programme d’installation adapté à votre PC (x64 ou ARM64) depuis [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Le programme d’installation n’est pas signé : la première fois que vous l’ouvrez, Windows affiche « Windows a protégé votre ordinateur ». Choisissez *Informations complémentaires*, puis *Exécuter quand même*. Aucun droit d’administrateur n’est nécessaire, et l’app se met à jour elle-même. Si vous l’obtenez plutôt dans le Microsoft Store, ce message n’apparaît pas ; c’est alors le Store qui la met à jour.
 
 ## Configuration requise
 

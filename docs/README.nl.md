@@ -9,6 +9,8 @@
   <a href="../LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
 </p>
 
+<p align="center"><a href="https://waffle.hobbyworker.me/nl/">Website</a> · <a href="https://hobbyworker.me/en/projects/waffle/">Blog</a> · <a href="mailto:support@hobbyworker.me">Contact</a></p>
+
 <p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <b>Nederlands</b> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
 
 Waffle is een Windows-app in het systeemvak die vensters op een raster schikt. Via het pictogram in
@@ -38,6 +40,19 @@ installatieprogramma en de updates.
 - **Dekking** — apart in te stellen voor het raster en voor alles eromheen
 - **Instellingen exporteren, importeren en herstellen**, inclusief indelingen en hun sneltoetsen
 - App in het systeemvak, automatisch starten bij aanmelden, licht en donker, 21 talen
+
+## macOS en Windows
+
+Waffle draait op macOS en Windows. Elke editie is apart gebouwd voor het eigen systeem, met dezelfde functies.
+
+| Repository | GitHub |
+|---|---|
+| **WaffleApple**<br><img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0A84FF?logo=apple&logoColor=white"> <img alt="Universal: Apple Silicon + Intel" src="https://img.shields.io/badge/Universal-Apple%20Silicon%20%2B%20Intel-5E5CE6"> <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white"> <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"> | [github.com/hobbyworker/WaffleApple](https://github.com/hobbyworker/WaffleApple) |
+| **WaffleWin**<br><img alt="Windows 10 (2004)+ · 11" src="https://img.shields.io/badge/Windows-10%20(2004)%2B%20·%2011-0078D4?logo=windows&logoColor=white"> <img alt="x64 · ARM64" src="https://img.shields.io/badge/x64%20·%20ARM64-5E5CE6"> <img alt=".NET 10 · WinUI 3" src="https://img.shields.io/badge/.NET%2010-WinUI%203-512BD4?logo=dotnet&logoColor=white"> <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"> | [github.com/hobbyworker/WaffleWin](https://github.com/hobbyworker/WaffleWin) |
+
+## Download
+
+Haal de app uit de [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) of download het installatieprogramma voor je pc (x64 of ARM64) via [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Het installatieprogramma is niet ondertekend, dus de eerste keer dat je het opent, meldt Windows ‘Windows heeft uw pc beschermd’: kies *Meer informatie* en daarna *Toch uitvoeren*. Beheerdersrechten zijn niet nodig, en de app werkt zichzelf bij. Haal je de app in plaats daarvan uit de Microsoft Store, dan zie je die melding niet en werkt de Store hem bij.
 
 ## Vereisten
 
