@@ -4,6 +4,7 @@
 # answers, its own dispatcher timer. The build fails on any of it (RS0030, a warning, and warnings are errors). The
 # canonical copy lives in ArchitectureGuide/rules/windows.
 T:Windows.ApplicationModel.DataTransfer.Clipboard;The windows don't touch the clipboard — a view model does, through a port
+T:System.Windows.Clipboard;The windows don't touch the clipboard — a view model does, through a port
 T:System.Diagnostics.Process;The windows start no program — a port in the data layer does
 T:Microsoft.Win32.Registry;The windows touch no registry — a port in the data layer does
 T:Microsoft.Win32.RegistryKey;The windows touch no registry — a port in the data layer does

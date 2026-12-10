@@ -1,12 +1,17 @@
 namespace Waffle.Presentation.Tests;
 
-/// <summary>사이트 주소는 앱의 언어를 따른다 — 영어는 뿌리, 다른 언어는 소문자 경로.</summary>
+/// <summary>
+/// 사이트 주소는 앱의 언어를 따른다 — 영어는 뿌리, 다른 언어는 소문자 경로. 포르투갈의 포르투갈어만 사이트가 `pt` 로 짓는다
+/// (소문자로만 바꾸면 `/pt-pt/` 라 404).
+/// </summary>
 public class SitesTests
 {
     [Theory]
     [InlineData("en", "https://example.com/support/")]
     [InlineData("ko", "https://example.com/ko/support/")]
     [InlineData("zh-Hans", "https://example.com/zh-hans/support/")]
+    [InlineData("pt-BR", "https://example.com/pt-br/support/")]
+    [InlineData("pt-PT", "https://example.com/pt/support/")]
     [InlineData("xx", "https://example.com/support/")]
     public void ThePageInTheInterfacesLanguage(string language, string expected) =>
         Assert.Equal(expected, Sites.Url("https://example.com/", "/support/", language)?.AbsoluteUri);

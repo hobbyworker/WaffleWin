@@ -262,7 +262,7 @@ public class InterfaceSettingsTests
     public void EnglishComesFirstAndEveryLanguageOnce()
     {
         Assert.Equal("en", InterfaceSettings.Languages[0]);
-        Assert.Equal(21, InterfaceSettings.Languages.Count);
+        Assert.Equal(22, InterfaceSettings.Languages.Count);
         Assert.Equal(InterfaceSettings.Languages.Count, InterfaceSettings.Languages.Distinct().Count());
     }
 

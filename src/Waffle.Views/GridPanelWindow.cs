@@ -19,7 +19,8 @@ namespace Waffle.Views;
 /// <summary>
 /// The grid panel: a small window over the screen the window to move is on, with that screen's shape as a grid. Press
 /// a cell, or drag across several, and the window goes there. Under the grid, the columns and rows fold away behind a
-/// handle. What happens here goes to <see cref="IGridPanelEvents"/>; what it shows comes in as a <see cref="GridPanelState"/>.
+/// handle, and under them a notice from outside the repository shows while the state says so. What happens here goes to
+/// <see cref="IGridPanelEvents"/>; what it shows comes in as a <see cref="GridPanelState"/>.
 /// </summary>
 /// <remarks>
 /// Two regions, not two layers: the grid's patch of surface and all the surface around it, each with its own opacity —
@@ -37,8 +38,21 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     private const double Gutter = 16;
     private const double Gap = 12;
 
-    /// <summary>Narrower than this and the gear's hint would run into the centred handle, so it is left out.</summary>
-    private const double HintNeedsWidth = 280;
+    /// <summary>The least room between the hint beside the gear and the centred handle; with less, the hint is left out.</summary>
+    private const double HintGap = 8;
+
+    /// <summary>
+    /// The notice at the foot is never narrower than this — its words and buttons share one line. On a rotated screen the
+    /// panel grows wider than the grid while it shows one, the grid in the middle.
+    /// </summary>
+    private const double NoticeMinWidth = 320;
+
+    /// <summary>
+    /// The buttons at the handle's line ride over it, taking no height of their own: they are taller than the handle, and the
+    /// line would grow as they come and go with the folded controls — the handle would shift down. They reach this far above
+    /// and below it, out of the gaps either side.
+    /// </summary>
+    private const double GearOverhang = 16;
 
     private readonly Grid root = new();
     private readonly Microsoft.UI.Xaml.Shapes.Path surroundSurface = new();
@@ -62,7 +76,15 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     private readonly TextBlock handleText = Ui.Caption("");
     private readonly FontIcon chevron = new() { FontSize = 10 };
     private readonly Button handle = new();
-    private readonly StackPanel gear = new() { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly StackPanel gear = new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 6,
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(0, -GearOverhang, 0, -GearOverhang),
+    };
+    private readonly Grid handleLine = new();
     private readonly TextBlock gearHint;
     private readonly StackPanel unfolded = new() { Spacing = 6 };
     private readonly Slider columns = SizeSlider();
@@ -73,6 +95,12 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     private readonly CheckBox keepsOpen;
     private readonly CheckBox showsPreview;
     private readonly ResizePreviewWindow preview = new();
+    /// <summary>The panel's foot: the notice a feature from outside the repository makes, while the state shows one.</summary>
+    private readonly Border noticeSlot = new() { Visibility = Visibility.Collapsed };
+    private readonly IExtraFeature? feature;
+    /// <summary>The feature's button beside the gear, while it has one, and what it was made from.</summary>
+    private Button? extraButton;
+    private ExtraPanelButton? extraShown;
 
     private IGridPanelEvents? events;
     private GridPanelState? state;
@@ -88,9 +116,11 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     /// <param name="words">The interface's words, and which way they are written.</param>
     /// <param name="appearance">Light or dark, as Settings ▸ UI says — followed as it changes.</param>
     /// <param name="appName">The window's name where Windows says it — to screen readers; the panel draws no title bar.</param>
-    public GridPanelWindow(Strings words, InterfaceSettingsViewModel appearance, string appName)
+    /// <param name="feature">A feature from outside the repository — the notice at the panel's foot is its; none without one.</param>
+    public GridPanelWindow(Strings words, InterfaceSettingsViewModel appearance, string appName, IExtraFeature? feature)
     {
         this.words = words;
+        this.feature = feature;
         Title = appName;
         escapeHint = Ui.Caption(words.T("Esc to close"));
         gearHint = Ui.Caption(words.T("Open Settings"));
@@ -133,7 +163,7 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
             IsTabStop = true,
             UseSystemFocusVisuals = false,
             FlowDirection = FlowDirection.LeftToRight,
-            HorizontalAlignment = HorizontalAlignment.Left,
+            HorizontalAlignment = HorizontalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             VerticalContentAlignment = VerticalAlignment.Top,
         };
@@ -153,7 +183,8 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         handleText.TextWrapping = TextWrapping.NoWrap;
 
         // The gear rides the handle's line at the far edge — under the header's ✕ — laid over the line rather than
-        // beside the handle, so the handle doesn't shift when it comes and goes.
+        // beside the handle, so the handle doesn't shift when it comes and goes. A feature's button sits to its left; the
+        // hint left of both names the one the pointer is on.
         var settings = Ui.IconButton(Glyphs.Settings, words.T("Open Settings"));
         ToolTipService.SetToolTip(settings, null);
         settings.Click += (_, _) => events?.OpenSettings();
@@ -161,12 +192,17 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         gearHint.TextWrapping = TextWrapping.NoWrap;
         gearHint.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAccessibilityView(gearHint, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
-        settings.PointerEntered += (_, _) =>
-            gearHint.Visibility = content.ActualWidth >= HintNeedsWidth ? Visibility.Visible : Visibility.Collapsed;
-        settings.PointerExited += (_, _) => gearHint.Visibility = Visibility.Collapsed;
         gear.Children.Add(gearHint);
+        Hints(settings, words.T("Open Settings"));
         gear.Children.Add(settings);
-        var handleLine = new Grid { Children = { handle, gear } };
+        // The feature's button comes and goes as the feature says, taken up on the panel's own thread.
+        PlaceExtraButton();
+        if (feature is not null)
+        {
+            feature.Changed += () => DispatcherQueue.TryEnqueue(PlaceExtraButton);
+        }
+        handleLine.Children.Add(handle);
+        handleLine.Children.Add(gear);
 
         var sizes = new Grid { ColumnSpacing = 10, RowSpacing = 2 };
         sizes.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -194,6 +230,7 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         content.Children.Add(header);
         content.Children.Add(gridHost);
         content.Children.Add(controls);
+        content.Children.Add(noticeSlot);
         root.Children.Add(surroundSurface);
         root.Children.Add(gridSurface);
         root.Children.Add(content);
@@ -260,19 +297,31 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         Center(state);
     }
 
-    /// <summary>Redraws in place. The top edge stays put, so the handle stays under the pointer as the controls fold.</summary>
+    /// <summary>
+    /// Redraws in place. The top edge stays put, so the handle stays under the pointer as the controls fold — and the
+    /// middle, when the width changes (a notice wider than the grid closing), so the grid stays where it was.
+    /// </summary>
     public void Update(GridPanelState state)
     {
+        var before = AppWindow.Size.Width;
         Apply(state);
         SetClientSize(ClientSize(state));
+        var after = AppWindow.Size.Width;
+        if (after != before)
+        {
+            var at = AppWindow.Position;
+            AppWindow.Move(new PointInt32(at.X + ((before - after) / 2), at.Y));
+        }
     }
 
     public void CancelSelection() => DropSelection(report: false);
 
+    /// <summary>Hides the panel; the notice it showed goes with it — the next one is made anew.</summary>
     public void Dismiss()
     {
         DropSelection(report: false);
         preview.Hide();
+        ShowNotice(false, 0);
         if (AppWindow.IsVisible)
         {
             AppWindow.Hide();
@@ -341,11 +390,30 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
             fixedNote.Visibility = state.GridIsFixed ? Visibility.Visible : Visibility.Collapsed;
             keepsOpen.IsChecked = state.KeepsPanelOpen;
             showsPreview.IsChecked = state.ShowsResizePreview;
+            ShowNotice(state.ShowsNotice, NoticeWidth(size.Width));
+            noticeSlot.Opacity = state.BackgroundOpacity;
         }
         finally
         {
             applying = false;
         }
+    }
+
+    /// <summary>
+    /// The feature's notice at the foot, as wide as the grid but never narrower than <see cref="NoticeMinWidth"/> — made
+    /// when the state first shows one, dropped when it no longer does. Its own close and a pane it asks for tell the panel.
+    /// </summary>
+    private void ShowNotice(bool shows, double width)
+    {
+        if (!shows)
+        {
+            noticeSlot.Child = null;
+            noticeSlot.Visibility = Visibility.Collapsed;
+            return;
+        }
+        noticeSlot.Child ??= feature?.PanelNotice(() => events?.CloseNotice(), pane => events?.OpenPane(pane));
+        noticeSlot.Width = width;
+        noticeSlot.Visibility = noticeSlot.Child is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ShowTarget(TargetInfo target)
@@ -359,6 +427,13 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         }
         icon.Visibility = icon.Source is null ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    /// <summary>
+    /// The notice's width for a grid this wide: the grid's, or <see cref="NoticeMinWidth"/> — widened by whole pairs of
+    /// pixels, so the grid in the middle sits on a whole pixel.
+    /// </summary>
+    private static double NoticeWidth(double gridWidth) =>
+        gridWidth >= NoticeMinWidth ? gridWidth : gridWidth + (2 * Math.Ceiling((NoticeMinWidth - gridWidth) / 2));
 
     /// <summary>The grid's size on screen: the work area's shape, its longer side <see cref="GridSide"/>. Never clamped — clamping squashes a portrait screen.</summary>
     private static Size GridViewSize(Rect workArea)
@@ -374,17 +449,20 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     }
 
     /// <summary>
-    /// The window's inside, in the screen's pixels: as wide as the grid, as tall as what shows. The two surfaces are cut
-    /// to it here, where the grid's place in the window is known.
+    /// The window's inside, in the screen's pixels: as wide as the grid — or the notice, when one shows and is wider — as
+    /// tall as what shows. The two surfaces are cut to it here, where the grid's place in the window is known: in the
+    /// middle.
     /// </summary>
     private SizeInt32 ClientSize(GridPanelState state)
     {
         var grid = GridViewSize(state.WorkArea);
-        var width = grid.Width + (2 * Gutter);
+        var inner = noticeSlot.Visibility == Visibility.Visible ? Math.Max(grid.Width, noticeSlot.Width) : grid.Width;
+        var width = inner + (2 * Gutter);
         content.Measure(new Windows.Foundation.Size(width, double.PositiveInfinity));
         var height = content.DesiredSize.Height;
+        var gridLeft = Gutter + ((inner - grid.Width) / 2);
         var gridTop = Gutter + header.DesiredSize.Height + Gap;
-        var gridRect = new Windows.Foundation.Rect(Gutter, gridTop, grid.Width, grid.Height);
+        var gridRect = new Windows.Foundation.Rect(gridLeft, gridTop, grid.Width, grid.Height);
         surroundSurface.Data = new GeometryGroup
         {
             FillRule = FillRule.EvenOdd,
@@ -398,7 +476,7 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
         gridSurface.Height = grid.Height;
         gridSurface.HorizontalAlignment = HorizontalAlignment.Left;
         gridSurface.VerticalAlignment = VerticalAlignment.Top;
-        gridSurface.Margin = new Thickness(Gutter, gridTop, 0, 0);
+        gridSurface.Margin = new Thickness(gridLeft, gridTop, 0, 0);
         return new SizeInt32((int)Math.Ceiling(width * state.Scale), (int)Math.Ceiling(height * state.Scale));
     }
 
@@ -628,17 +706,88 @@ public sealed partial class GridPanelWindow : Window, IGridPanelView, IDisposabl
     };
 
     /// <summary>
+    /// The feature's button left of the gear, as the feature has it now — put in, swapped or taken out; left as it is when
+    /// it is the same (the feature says Changed for its other things too). One taken out takes the hint with it, since the
+    /// pointer leaving it is no longer heard.
+    /// </summary>
+    private void PlaceExtraButton()
+    {
+        var wanted = feature?.PanelButton;
+        if (extraButton is not null && wanted == extraShown)
+        {
+            return;
+        }
+        extraShown = wanted;
+        if (extraButton is not null)
+        {
+            gear.Children.Remove(extraButton);
+            extraButton = null;
+            gearHint.Visibility = Visibility.Collapsed;
+        }
+        if (wanted is not { } extra)
+        {
+            return;
+        }
+        var button = Ui.IconButton(extra.Glyph, extra.Name);
+        ToolTipService.SetToolTip(button, null);
+        button.Click += (_, _) => events?.OpenPane(extra.Pane);
+        Hints(button, extra.Name);
+        gear.Children.Insert(gear.Children.IndexOf(gearHint) + 1, button);
+        extraButton = button;
+    }
+
+    /// <summary>The hint left of the buttons names <paramref name="button"/> while the pointer is on it — where it fits.</summary>
+    private void Hints(Button button, string name)
+    {
+        button.PointerEntered += (_, _) =>
+        {
+            gearHint.Text = name;
+            gearHint.Visibility = HintFits() ? Visibility.Visible : Visibility.Collapsed;
+        };
+        button.PointerExited += (_, _) => gearHint.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Whether the hint, as it reads now, fits between the centred handle and the buttons at the line's end — a long
+    /// language's words or a narrow panel would run it into the handle, so then it is left out.
+    /// </summary>
+    private bool HintFits()
+    {
+        // A collapsed element measures as nothing, so the hint takes part in layout while it is measured.
+        gearHint.Visibility = Visibility.Visible;
+        gearHint.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var buttons = gear.Children.OfType<Button>().ToList();
+        var buttonsWidth = buttons.Sum(button => button.ActualWidth) + (gear.Spacing * buttons.Count);
+        var handleEnd = (handleLine.ActualWidth + handle.ActualWidth) / 2;
+        return handleLine.ActualWidth - buttonsWidth - gearHint.DesiredSize.Width >= handleEnd + HintGap;
+    }
+
+    /// <summary>
     /// A switch in the panel's small type. The stock check box sets its text at the top, padded down to meet a box of the
     /// stock size; with smaller text and a shorter row the text sat above the box, so it is centred on the box instead.
     /// </summary>
-    private static CheckBox Check(string text) => new()
+    private static CheckBox Check(string text)
     {
-        Content = new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap },
-        MinWidth = 0,
-        MinHeight = 28,
-        Padding = new Thickness(6, 0, 0, 0),
-        VerticalContentAlignment = VerticalAlignment.Center,
-    };
+        var check = new CheckBox
+        {
+            Content = Label(text),
+            MinWidth = 0,
+            MinHeight = 28,
+            Padding = new Thickness(6, 0, 0, 0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        // Its name is the words as written, not as shown (Ui.Wrapped).
+        AutomationProperties.SetName(check, text);
+        return check;
+    }
+
+    /// <summary>A switch's words in the panel's small type, wrapping with their Korean words whole (<see cref="Ui.Wrapped"/>).</summary>
+    private static TextBlock Label(string text)
+    {
+        var label = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        Ui.Wrapped(label, text);
+        return label;
+    }
 
     /// <summary>The icon's pixels as a picture XAML can show — the same layout, premultiplied BGRA.</summary>
     private static WriteableBitmap Bitmap(AppIconImage image)

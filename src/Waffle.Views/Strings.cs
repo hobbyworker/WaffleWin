@@ -53,7 +53,7 @@ public sealed partial class Strings
         "th" => "th-TH",
         "hi" => "hi-IN",
         "ar" => "ar-SA",
-        var language => language, // pt-BR
+        var language => language, // pt-PT, pt-BR
     };
 
     /// <summary>

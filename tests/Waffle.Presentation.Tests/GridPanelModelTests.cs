@@ -17,8 +17,11 @@ public class GridPanelModelTests
     private readonly FakeWindows windows = new();
     private readonly FakePanelView view = new();
     private readonly FakeFeedback feedback = new();
+    private readonly FakeNoticeSource notices = new();
+    private readonly FakeHotkeys hotkeys = new();
     private readonly GridSettings settings;
     private readonly LayoutShortcuts layouts;
+    private readonly LayoutRunner runner;
     private readonly GridPanelModel model;
     private DateTimeOffset now = DateTimeOffset.UnixEpoch;
 
@@ -31,10 +34,11 @@ public class GridPanelModelTests
     {
         var fakeScreens = new FakeScreens(screens);
         settings = new GridSettings(store);
-        layouts = new LayoutShortcuts(new FakeLayouts(store), new FakeShortcutKeys(store), new FakeHotkeys(), settings, Guid.NewGuid);
-        var runner = new LayoutRunner(new ApplyLayoutShortcutUseCase(windows, fakeScreens, settings), feedback, feedback);
+        layouts = new LayoutShortcuts(new FakeLayouts(store), new FakeShortcutKeys(store), hotkeys, settings, Guid.NewGuid);
+        var notice = new PanelNotice(notices);
+        runner = new LayoutRunner(new ApplyLayoutShortcutUseCase(windows, fakeScreens, settings), feedback, notice);
         model = new GridPanelModel(
-            new PlaceWindowUseCase(windows, fakeScreens, settings), settings, layouts, runner, view, feedback, feedback, IconSide, () => now);
+            new PlaceWindowUseCase(windows, fakeScreens, settings), settings, layouts, runner, view, feedback, notice, IconSide, () => now);
     }
 
     private GridPanelState State => view.State!;
@@ -93,7 +97,7 @@ public class GridPanelModelTests
         Assert.Equal(Editor.Handle, move.Window);
         Assert.True(view.IsVisible);
         Assert.Equal(0, feedback.Noes);
-        Assert.Equal(1, feedback.Placements);
+        Assert.Equal(1, notices.Placements);
     }
 
     /// <summary>놓은 것은 개발자 로그에 — 어디서, 무엇을.</summary>
@@ -127,7 +131,7 @@ public class GridPanelModelTests
         Open();
         view.Events.Commit(new CellArea(0, 0, 1, 1));
         Assert.Equal(1, feedback.Noes);
-        Assert.Equal(0, feedback.Placements);
+        Assert.Equal(0, notices.Placements);
     }
 
     [Fact]
@@ -177,7 +181,7 @@ public class GridPanelModelTests
         Assert.False(view.Events.KeyDown(ModifierKeys.Control, '2'));
         Assert.True(view.Events.KeyDown(ModifierKeys.Control, '1'));
         Assert.Equal(new Rect(960, 0, 960, 1032), Assert.Single(windows.Moves).Frame);
-        Assert.Equal(1, feedback.Placements);
+        Assert.Equal(1, notices.Placements);
         Assert.True(view.IsVisible);
     }
 
@@ -332,11 +336,154 @@ public class GridPanelModelTests
     public void TheGearAsksForSettingsAndAPanelNotKeptOpenGoes()
     {
         var asked = 0;
-        model.SettingsRequested += () => asked++;
+        model.SettingsRequested += pane =>
+        {
+            Assert.Null(pane);
+            asked++;
+        };
         store.SetBool(Setting.KeepsPanelOpen, false);
         Open();
         view.Events.OpenSettings();
         Assert.Equal(1, asked);
         Assert.False(view.IsVisible);
+    }
+
+    // 창을 놓았다는 것 · 패널의 알림 — 맥판과 같은 시험
+
+    /// <summary>패널이 창을 놓을 때마다 그 일이 전해진다(밖에서 온 것이 듣는다). 움직이지 않은 창은 전하지 않는다.</summary>
+    [Fact]
+    public void AWindowPlacedIsToldAndOneThatWontMoveIsNot()
+    {
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        Assert.Equal(1, notices.Placements);
+        windows.Refuses = true;
+        view.Events.Commit(new CellArea(0, 0, 1, 1));
+        Assert.Equal(1, notices.Placements);
+        Assert.Equal(1, feedback.Noes);
+    }
+
+    /// <summary>배치 단축키가 창을 놓아도 전해진다 — 패널이 닫혀 있어도.</summary>
+    [Fact]
+    public void ALayoutShortcutThatPlacesIsTold()
+    {
+        var left = new LayoutShortcut(Guid.NewGuid(), "Left half", new GridSize(2, 1), new GridArea(0, 0, 1, 1), true, true);
+        layouts.Save(left, new Hotkey(HotkeyModifiers.Control, '1'));
+        new HotkeyCoordinator(model, runner, new GlobalHotkeys(hotkeys, layouts)).Install();
+        windows.Front = Editor;
+        Assert.True(hotkeys.Press(new ShortcutSlot.Layout(left.Id)));
+        Assert.Equal(new Rect(0, 0, 960, 1032), Assert.Single(windows.Moves).Frame);
+        Assert.Equal(1, notices.Placements);
+    }
+
+    /// <summary>놓은 일이 알림을 가져오면 그 알림은 다음에 여는 패널을 기다린다 — 열려 있는 패널에는 붙지 않고, 닫았다 열면 아래에 붙는다.</summary>
+    [Fact]
+    public void ANoticeWaitsForThePanelsNextOpening()
+    {
+        store.SetBool(Setting.KeepsPanelOpen, true);
+        notices.Brings = true;
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        Assert.True(view.IsVisible);
+        Assert.False(State.ShowsNotice);
+        model.Dismiss();
+        notices.Brings = false;
+        Open();
+        Assert.True(State.ShowsNotice);
+    }
+
+    /// <summary>패널이 닫히면 그 알림은 끝난다 — 다시 열어도 붙지 않는다.</summary>
+    [Fact]
+    public void TheNoticeIsOverWhenThePanelCloses()
+    {
+        store.SetBool(Setting.KeepsPanelOpen, false);
+        notices.Brings = true;
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        notices.Brings = false;
+        Open();
+        Assert.True(State.ShowsNotice);
+        model.Dismiss();
+        now += TimeSpan.FromSeconds(1);
+        model.Toggle();
+        Assert.True(view.IsVisible);
+        Assert.False(State.ShowsNotice);
+    }
+
+    /// <summary>알림의 닫기는 알림만 내린다 — 패널은 남고 남은 것에 맞춰 줄어든다. 다시 열어도 붙지 않는다.</summary>
+    [Fact]
+    public void ClosingTheNoticeLeavesThePanelOpen()
+    {
+        notices.Brings = true;
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        model.Dismiss();
+        notices.Brings = false;
+        Open();
+        view.Calls.Clear();
+        view.Events.CloseNotice();
+        Assert.True(view.IsVisible);
+        Assert.False(State.ShowsNotice);
+        Assert.Equal(["update"], view.Calls);
+        view.Events.CloseNotice();
+        Assert.Equal(["update"], view.Calls);
+        model.Dismiss();
+        Open();
+        Assert.False(State.ShowsNotice);
+    }
+
+    /// <summary>기다리던 알림이 패널이 열릴 때 더는 원하지 않는 것이면(그사이 스위치를 껐다) 붙지 않고 버려진다 — 다시 켜도 돌아오지 않는다.</summary>
+    [Fact]
+    public void ANoticeNoLongerWantedIsDroppedWhenThePanelOpens()
+    {
+        notices.Brings = true;
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        model.Dismiss();
+        notices.Brings = false;
+        notices.Wanted = false;
+        Open();
+        Assert.True(view.IsVisible);
+        Assert.False(State.ShowsNotice);
+        notices.Wanted = true;
+        model.Dismiss();
+        now += TimeSpan.FromSeconds(1);
+        Open();
+        Assert.False(State.ShowsNotice);
+    }
+
+    /// <summary>
+    /// 패널에서 설정 창의 탭을 부르면(톱니 옆의 단추 · 알림의 단추) 톱니와 같다 — 그 탭으로 설정 창을 부르고, 열어 두지 않은 패널은
+    /// 닫히고, 열어 둔 패널은 그대로다.
+    /// </summary>
+    [Fact]
+    public void APaneAskedForDoesAsTheGearDoes()
+    {
+        string? asked = null;
+        model.SettingsRequested += pane => asked = pane;
+        store.SetBool(Setting.KeepsPanelOpen, false);
+        Open();
+        view.Events.OpenPane("extra");
+        Assert.Equal("extra", asked);
+        Assert.False(view.IsVisible);
+
+        asked = null;
+        store.SetBool(Setting.KeepsPanelOpen, true);
+        Open();
+        view.Events.OpenPane("extra");
+        Assert.Equal("extra", asked);
+        Assert.True(view.IsVisible);
+    }
+
+    /// <summary>아무것도 알림을 가져오지 않았으면 패널에 알림이 없다.</summary>
+    [Fact]
+    public void WithNothingBroughtThePanelShowsNoNotice()
+    {
+        Open();
+        view.Events.Commit(new CellArea(0, 0, 3, 6));
+        model.Dismiss();
+        Open();
+        Assert.Equal(1, notices.Placements);
+        Assert.False(State.ShowsNotice);
     }
 }

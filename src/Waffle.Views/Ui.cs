@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Waffle.Geometry;
@@ -21,15 +22,44 @@ public static partial class Ui
 
     /// <summary>
     /// Text that reads the way its place does (<see cref="FrameworkElement.FlowDirection"/>), not the way its first letter
-    /// does — XAML's default.
+    /// does — XAML's default. Text that wraps keeps its Korean words whole (<see cref="Wrapped"/>).
     /// </summary>
-    public static TextBlock Text(string text, string style = "BodyTextBlockStyle", bool wrap = false) => new()
+    public static TextBlock Text(string text, string style = "BodyTextBlockStyle", bool wrap = false)
     {
-        Text = text,
-        Style = Styles.Get(style),
-        TextWrapping = wrap ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap,
-        TextReadingOrder = TextReadingOrder.UseFlowDirection,
-    };
+        var block = new TextBlock
+        {
+            Style = Styles.Get(style),
+            TextWrapping = wrap ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap,
+            TextReadingOrder = TextReadingOrder.UseFlowDirection,
+        };
+        if (wrap)
+        {
+            Wrapped(block, text);
+        }
+        else
+        {
+            block.Text = text;
+        }
+        return block;
+    }
+
+    /// <summary>
+    /// Text that wraps, set or set again: its Korean lines break at spaces only (<see cref="KoreanLines"/>), and what is read
+    /// aloud — its name — is the text as written.
+    /// </summary>
+    public static void Wrapped(TextBlock block, string text)
+    {
+        var shown = KoreanLines.KeepWordsTogether(text);
+        block.Text = shown;
+        if (ReferenceEquals(shown, text))
+        {
+            block.ClearValue(AutomationProperties.NameProperty);
+        }
+        else
+        {
+            AutomationProperties.SetName(block, text);
+        }
+    }
 
     /// <summary>Small, dimmed text that wraps.</summary>
     public static TextBlock Caption(string text) => Text(text, "CaptionDimTextStyle", wrap: true);
@@ -53,16 +83,38 @@ public static partial class Ui
 
     public static SettingsCard Card(IconElement? icon, string header, string? description, object? content)
     {
-        var card = new SettingsCard { Header = header, Content = content };
+        var shown = Wrapping(header);
+        var card = new SettingsCard { Header = shown, Content = content };
+        // The card names its control after its header only when the header is a string; a Korean header is a text of its
+        // own (Wrapped), so the control is named here — after the header as written — as the card would have.
+        if (shown is not string && content is DependencyObject control && string.IsNullOrEmpty(AutomationProperties.GetName(control)))
+        {
+            AutomationProperties.SetName(control, header);
+        }
         if (icon is not null)
         {
             card.HeaderIcon = icon;
         }
         if (description is not null)
         {
-            card.Description = description;
+            card.Description = Wrapping(description);
         }
         return card;
+    }
+
+    /// <summary>
+    /// A card's header or its line on what it does, both of which wrap — Korean in a text of its own, so its words stay whole
+    /// (<see cref="Wrapped"/>); anything else as it is.
+    /// </summary>
+    private static object Wrapping(string text)
+    {
+        if (ReferenceEquals(KoreanLines.KeepWordsTogether(text), text))
+        {
+            return text;
+        }
+        var block = new TextBlock { TextWrapping = TextWrapping.WrapWholeWords };
+        Wrapped(block, text);
+        return block;
     }
 
     /// <summary>A button with nothing but an icon, its name for screen readers and as its tooltip.</summary>

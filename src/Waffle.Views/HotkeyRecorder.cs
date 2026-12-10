@@ -197,7 +197,7 @@ internal sealed class HotkeyRecorder
     {
         if (model.Problem is { } refused)
         {
-            problem.Text = Shortcuts.Refusal(words, refused);
+            Ui.Wrapped(problem, Shortcuts.Refusal(words, refused));
             problem.Visibility = Visibility.Visible;
         }
         else

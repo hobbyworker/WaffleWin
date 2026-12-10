@@ -10,8 +10,8 @@ public sealed class InterfaceSettings(ISettingsRepository store, IAppSystem syst
     /// <summary>The languages the app speaks, in the order Settings ▸ UI lists them. English first: it is the base.</summary>
     public static IReadOnlyList<string> Languages { get; } =
     [
-        "en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "es-419", "pt-BR", "fr", "de", "it", "nl", "pl", "ru", "sv", "tr",
-        "id", "vi", "th", "hi", "ar",
+        "en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "es-419", "pt-PT", "pt-BR", "fr", "de", "it", "nl", "pl", "ru", "sv",
+        "tr", "id", "vi", "th", "hi", "ar",
     ];
 
     /// <summary>

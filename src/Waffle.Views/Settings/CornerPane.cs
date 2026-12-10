@@ -159,9 +159,9 @@ internal sealed class CornerPane
             tiles.Add(PlaceTile(item));
         }
         tiles.Add(AddTile(settings.CanAddPlace(spot)));
-        note.Text = settings.Opens(spot)
+        Ui.Wrapped(note, settings.Opens(spot)
             ? words.T("They open out from the corner in this order. Drag to reorder.")
-            : words.T("Nothing opens at this corner — Windows snaps the window as usual.");
+            : words.T("Nothing opens at this corner — Windows snaps the window as usual."));
         rebuilding = false;
     }
 

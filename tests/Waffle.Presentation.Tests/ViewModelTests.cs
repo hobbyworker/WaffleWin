@@ -450,8 +450,9 @@ public class LaunchTests
     }
 
     /// <summary>
-    /// Windows 의 언어 태그를 앱의 언어로 — 중국어는 문자나 지역으로, 포르투갈어는 모두 브라질의 것으로, 스페인어는 중남미 · 미국이면
-    /// 중남미의 것으로, 그 밖은 언어로. 앱이 말하지 않는 언어는 영어다. 앱의 언어 목록은 하나다(InterfaceSettings.Languages).
+    /// Windows 의 언어 태그를 앱의 언어로 — 중국어는 문자나 지역으로, 포르투갈어는 포르투갈과 그 표준을 따르는 나라(앙골라 · 모잠비크 …)면
+    /// 포르투갈의 것으로, 그 밖(지역 없음 포함)은 브라질의 것으로 — macOS 가 고르는 것과 같다 —, 스페인어는 중남미 · 미국이면 중남미의 것으로,
+    /// 그 밖은 언어로. 앱이 말하지 않는 언어는 영어다. 앱의 언어 목록은 하나다(InterfaceSettings.Languages).
     /// </summary>
     [Theory]
     [InlineData("ko-KR", "ko")]
@@ -461,8 +462,13 @@ public class LaunchTests
     [InlineData("zh-TW", "zh-Hant")]
     [InlineData("zh-HK", "zh-Hant")]
     [InlineData("zh_Hant", "zh-Hant")]
-    [InlineData("pt-PT", "pt-BR")]
+    [InlineData("pt-PT", "pt-PT")]
+    [InlineData("pt_PT", "pt-PT")]
+    [InlineData("pt-AO", "pt-PT")]
+    [InlineData("pt-MZ", "pt-PT")]
     [InlineData("pt-BR", "pt-BR")]
+    [InlineData("pt", "pt-BR")]
+    [InlineData("pt-US", "pt-BR")]
     [InlineData("es-ES", "es")]
     [InlineData("es-MX", "es-419")]
     [InlineData("es-US", "es-419")]

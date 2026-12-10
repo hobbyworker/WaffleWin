@@ -72,8 +72,17 @@ public static class Sites
     /// </summary>
     private static readonly IReadOnlySet<string> SiteLanguages = new HashSet<string>
     {
-        "ko", "ja", "zh-Hans", "zh-Hant", "es", "es-419", "pt-BR", "fr", "de", "it", "nl", "pl", "ru", "sv", "tr", "id",
-        "vi", "th", "hi", "ar",
+        "ko", "ja", "zh-Hans", "zh-Hant", "es", "es-419", "pt-PT", "pt-BR", "fr", "de", "it", "nl", "pl", "ru", "sv", "tr",
+        "id", "vi", "th", "hi", "ar",
+    };
+
+    /// <summary>
+    /// The site's path for a language that isn't its code lowercased: the site publishes Portugal's Portuguese as plain
+    /// <c>pt</c> (Brazil's is <c>pt-br</c>), so <c>pt-pt</c> would be a page that doesn't exist.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> SiteSegments = new Dictionary<string, string>
+    {
+        ["pt-PT"] = "pt",
     };
 
     /// <summary>The page at <paramref name="path"/> ("/support/"), or null when the build names no website.</summary>
@@ -83,7 +92,9 @@ public static class Sites
         {
             return null;
         }
-        var prefix = SiteLanguages.Contains(language) ? "/" + language.ToLowerInvariant() : "";
+        var prefix = SiteLanguages.Contains(language)
+            ? "/" + (SiteSegments.TryGetValue(language, out var segment) ? segment : language.ToLowerInvariant())
+            : "";
         return Uri.TryCreate(website.TrimEnd('/') + prefix + path, UriKind.Absolute, out var url) ? url : null;
     }
 }

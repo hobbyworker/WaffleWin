@@ -23,6 +23,26 @@ internal sealed class FakeFeedback : IFailureFeedback, IPlacementNotice
     public void Placed() => Placements++;
 }
 
+/// <summary>What hears of each window placed from outside the repository — counted, with the answer a test sets.</summary>
+internal sealed class FakeNoticeSource : IPanelNoticeSource
+{
+    public int Placements { get; private set; }
+
+    /// <summary>Whether a window placed brings the panel a notice.</summary>
+    public bool Brings { get; set; }
+
+    public bool Placed()
+    {
+        Placements++;
+        return Brings;
+    }
+
+    /// <summary>Whether a notice still waiting is wanted when the panel opens.</summary>
+    public bool Wanted { get; set; } = true;
+
+    public bool StillWanted() => Wanted;
+}
+
 /// <summary>The window in front, which a test can swap as a click on another window would, and the moves asked for.</summary>
 internal sealed class FakeWindows : IWindowGateway
 {

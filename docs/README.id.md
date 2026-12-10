@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://waffle.hobbyworker.me/id/">Situs web</a> · <a href="https://hobbyworker.me/id/projects/waffle/">Blog</a> · <a href="mailto:support@hobbyworker.me">Kontak</a></p>
 
-<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <b>Bahasa Indonesia</b> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
+<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <b>Bahasa Indonesia</b> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
 
 Waffle adalah aplikasi baki sistem Windows untuk menata jendela dengan kisi. Tampilkan kisi dari
 ikon di baki sistem atau dengan pintasan, lalu pilih selnya, dan jendela terdepan akan menempati
@@ -39,7 +39,7 @@ bagian jendela Pengaturan, serta penginstal dan pembaruan — tidak disertakan d
   secara bergantian; panel mengikuti jendela terdepan
 - **Opasitas** — kisi dan area di sekitarnya diatur secara terpisah
 - **Ekspor, impor, dan atur ulang pengaturan**, termasuk daftar tata letak dan pintasannya
-- Aplikasi baki sistem, dibuka otomatis saat masuk, mode terang dan gelap, 21 bahasa
+- Aplikasi baki sistem, dibuka otomatis saat masuk, mode terang dan gelap, 22 bahasa
 
 ## macOS dan Windows
 

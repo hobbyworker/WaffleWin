@@ -17,9 +17,14 @@ public sealed record TargetInfo(string? Name, AppIconImage? Icon)
 /// <param name="Scale">That screen's pixels per device-independent pixel.</param>
 /// <param name="Margins">In the screen's pixels — drawn into the grid at the same scale.</param>
 /// <param name="GridIsFixed">Settings ▸ Grid's "Start the panel with this grid every time": the panel can't change it.</param>
+/// <param name="ShowsNotice">
+/// A notice from outside the repository sits at the panel's foot — from the opening it waited for until the panel closes or
+/// the notice is closed (<see cref="PanelNotice"/>).
+/// </param>
 public sealed record GridPanelState(
     TargetInfo Target, GridDimensions Grid, Rect WorkArea, double Scale, PlacementMargins Margins, double GridOpacity,
-    double BackgroundOpacity, bool ShowsGridControls, bool GridIsFixed, bool KeepsPanelOpen, bool ShowsResizePreview);
+    double BackgroundOpacity, bool ShowsGridControls, bool GridIsFixed, bool KeepsPanelOpen, bool ShowsResizePreview,
+    bool ShowsNotice);
 
 /// <summary>What happens in the panel — the view calls these.</summary>
 public interface IGridPanelEvents
@@ -43,6 +48,12 @@ public interface IGridPanelEvents
     void OpenSettings();
 
     void Close();
+
+    /// <summary>The notice's own close.</summary>
+    void CloseNotice();
+
+    /// <summary>A pane of Settings asked for from the panel — by the notice's action, or the button beside the gear.</summary>
+    void OpenPane(string pane);
 
     /// <summary>Something else took the keyboard.</summary>
     void Deactivated();
@@ -78,7 +89,8 @@ public interface IGridPanelView
 /// <summary>
 /// The grid panel at work: opens it over the front window's screen, turns what happens in it into placements, and
 /// draws the preview while an area is being chosen. A panel kept open follows the front window — its header, and
-/// the screen it sits on.
+/// the screen it sits on. A notice waiting for the panel (<see cref="PanelNotice"/>) shows at its foot from the opening it
+/// waited for until the panel closes or the notice is closed.
 /// </summary>
 public sealed class GridPanelModel : IGridPanelEvents
 {
@@ -91,7 +103,8 @@ public sealed class GridPanelModel : IGridPanelEvents
     private readonly LayoutRunner runner;
     private readonly IGridPanelView view;
     private readonly IFailureFeedback feedback;
-    private readonly IPlacementNotice placements;
+    /// <summary>Told of each window the panel places; it holds the notice that waits for the panel.</summary>
+    private readonly PanelNotice notice;
     private readonly double iconSide;
     /// <summary>Where each placement is written. Set by the composition root.</summary>
     public DeveloperLogWriter? DeveloperLog { get; set; }
@@ -102,15 +115,16 @@ public sealed class GridPanelModel : IGridPanelEvents
     private TargetInfo target = TargetInfo.None;
     private bool choosing;
     private bool following;
+    private bool showsNotice;
     private DateTimeOffset? closedByFocusLoss;
 
     /// <param name="iconSide">The header's app icon, in device-independent pixels — the icon is read at that size on the panel's screen.</param>
     /// <param name="now">The clock — the composition root's, or the tests'.</param>
     public GridPanelModel(PlaceWindowUseCase place, GridSettings settings, LayoutShortcuts layouts, LayoutRunner runner,
-                          IGridPanelView view, IFailureFeedback feedback, IPlacementNotice placements, double iconSide,
+                          IGridPanelView view, IFailureFeedback feedback, PanelNotice notice, double iconSide,
                           Func<DateTimeOffset> now)
     {
-        this.placements = placements;
+        this.notice = notice;
         this.place = place;
         this.settings = settings;
         this.layouts = layouts;
@@ -123,8 +137,8 @@ public sealed class GridPanelModel : IGridPanelEvents
         settings.Changed += SettingChanged;
     }
 
-    /// <summary>The gear in the panel asked for Settings.</summary>
-    public event Action? SettingsRequested;
+    /// <summary>The panel asked for Settings — the gear (null: the pane it was left on), or a pane (<see cref="OpenPane"/>).</summary>
+    public event Action<string?>? SettingsRequested;
 
     /// <summary>The panel shortcut and the tray icon both toggle the panel.</summary>
     public void Toggle()
@@ -161,16 +175,34 @@ public sealed class GridPanelModel : IGridPanelEvents
         grid = settings.PanelGrid;
         choosing = false;
         target = Describe(context.Window);
+        // A notice that waited for the panel is this opening's — part of the state the panel is sized with.
+        if (notice.Take())
+        {
+            showsNotice = true;
+        }
         FollowFrontWindowWhileKeptOpen();
         view.Present(State());
     }
 
+    /// <summary>Closes the panel, and with it the notice it shows: that one is over.</summary>
     public void Dismiss()
     {
         choosing = false;
         view.HidePreview();
         StopFollowing();
         view.Dismiss();
+        showsNotice = false;
+    }
+
+    /// <summary>The notice's own close: it is over, and the panel stays — fitted around what is left.</summary>
+    public void CloseNotice()
+    {
+        if (!showsNotice)
+        {
+            return;
+        }
+        showsNotice = false;
+        Refresh();
     }
 
     // The panel's events
@@ -198,7 +230,7 @@ public sealed class GridPanelModel : IGridPanelEvents
         DeveloperLog?.Invoke(() => [DeveloperLogLine.Placement(PlacementSource.GridPanel, report)]);
         if (report.Outcome is PlacementOutcome.Placed)
         {
-            placements.Placed();
+            notice.Placed();
         }
         else
         {
@@ -257,7 +289,20 @@ public sealed class GridPanelModel : IGridPanelEvents
         {
             Dismiss();
         }
-        SettingsRequested?.Invoke();
+        SettingsRequested?.Invoke(null);
+    }
+
+    /// <summary>
+    /// A pane asked for from the panel — the button beside the gear, a notice's action: as the gear does — Settings comes up,
+    /// on that pane, and the panel closes unless it is kept open.
+    /// </summary>
+    public void OpenPane(string pane)
+    {
+        if (!settings.KeepsPanelOpen)
+        {
+            Dismiss();
+        }
+        SettingsRequested?.Invoke(pane);
     }
 
     public void Close() => Dismiss();
@@ -290,7 +335,8 @@ public sealed class GridPanelModel : IGridPanelEvents
     private GridPanelState State() =>
         new(target, new GridDimensions(grid), screen!.WorkArea, screen.Scale,
             new PlacementMargins(settings.Margins.Scaled(screen.Scale)), settings.GridOpacity, settings.BackgroundOpacity,
-            settings.ShowsGridControls, settings.StartsWithDefaultGrid, settings.KeepsPanelOpen, settings.ShowsResizePreview);
+            settings.ShowsGridControls, settings.StartsWithDefaultGrid, settings.KeepsPanelOpen, settings.ShowsResizePreview,
+            showsNotice);
 
     private void Refresh()
     {

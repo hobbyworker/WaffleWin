@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://waffle.hobbyworker.me/vi/">Trang web</a> · <a href="https://hobbyworker.me/vi/projects/waffle/">Blog</a> · <a href="mailto:support@hobbyworker.me">Liên hệ</a></p>
 
-<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <b>Tiếng Việt</b> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
+<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ar.md">العربية</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.fr.md">Français</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.it.md">Italiano</a> · <a href="README.ja.md">日本語</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.sv.md">Svenska</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a> · <b>Tiếng Việt</b> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
 
 Waffle là ứng dụng trên khay hệ thống của Windows, giúp sắp xếp cửa sổ theo lưới. Mở lưới từ biểu tượng trên khay
 hệ thống hoặc bằng phím tắt rồi chọn ô, cửa sổ phía trước sẽ khớp đúng vào vùng đó; những bố cục hay dùng có thể
@@ -35,7 +35,7 @@ một trang trong cửa sổ Cài đặt, trình cài đặt và tính năng c�
 - **Giữ bảng mở cho đến khi đóng** để sắp xếp lần lượt từng cửa sổ; bảng sẽ đi theo cửa sổ phía trước
 - **Độ mờ** — đặt riêng cho lưới và phần xung quanh lưới
 - **Xuất, nhập và đặt lại cài đặt** (gồm cả danh sách bố cục và phím tắt)
-- Ứng dụng trên khay hệ thống, tự mở khi đăng nhập, giao diện sáng và tối, 21 ngôn ngữ
+- Ứng dụng trên khay hệ thống, tự mở khi đăng nhập, giao diện sáng và tối, 22 ngôn ngữ
 
 ## macOS và Windows
 

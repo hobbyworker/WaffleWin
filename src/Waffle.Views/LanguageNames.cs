@@ -15,6 +15,7 @@ internal static class LanguageNames
         ["zh-Hant"] = "繁體中文",
         ["es"] = "Español",
         ["es-419"] = "Español (Latinoamérica)",
+        ["pt-PT"] = "Português (Portugal)",
         ["pt-BR"] = "Português (Brasil)",
         ["fr"] = "Français",
         ["de"] = "Deutsch",

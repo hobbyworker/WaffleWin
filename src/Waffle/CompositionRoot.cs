@@ -115,12 +115,13 @@ internal sealed class CompositionRoot
         var maker = BrandComposition.ExtraFeature();
         var extraFeature = this.extraFeature = maker?.Make(new ExtraFeatureContext(
             Name, info.Name, info.Version, words.Current, new FileSettings(new OutsideSettings(file, maker.KeptKeys)),
-            pane => this.settings?.Open(pane), () => this.settings?.Handle ?? 0));
+            pane => this.settings?.Open(pane), () => this.settings?.Handle ?? 0, () => this.panel?.Dismiss()));
         var feedback = new SystemBeep();
-        var placements = new ExtraFeaturePlacements(extraFeature);
+        // Each window placed is told to the feature, and what it brings for the grid panel waits for the panel to open.
+        var placements = new PanelNotice(new ExtraFeaturePlacements(extraFeature));
         var windows = this.windows = new Win32Windows();
         var screens = new Win32Screens();
-        var panelWindow = this.panelWindow = new GridPanelWindow(words, appearance, info.Name);
+        var panelWindow = this.panelWindow = new GridPanelWindow(words, appearance, info.Name, extraFeature);
         var hotkeys = this.hotkeys = new Win32Hotkeys();
         var layouts = new LayoutShortcuts(
             new JsonLayoutShortcutRepository(file), new JsonShortcutKeysRepository(file), hotkeys, grid, Guid.NewGuid);
@@ -140,7 +141,9 @@ internal sealed class CompositionRoot
         // Held by the moves it watches, for as long as they are watched.
         var cornerModel = new CornerPaletteModel(palette, paletteWindow, feedback, placements, () => clock.Elapsed);
 
-        var paneSettings = new FileSettings(new OutsideSettings(file, extraProvider?.KeptKeys ?? []));
+        // What the panes write, the feature hears of — it may show something that reads it.
+        var paneSettings = new FileSettings(
+            new OutsideSettings(file, extraProvider?.KeptKeys ?? []), key => extraFeature?.PaneValueChanged(key));
         var general = new GeneralSettingsViewModel(
             StartupRegistration(extraFeature?.Startup) is { } startup ? new LaunchAtLogin(startup) : null,
             new SettingsTransfer(
@@ -191,7 +194,7 @@ internal sealed class CompositionRoot
             LogWindow = logWindow,
         });
         this.settings = settings;
-        panel.SettingsRequested += () => settings.Open();
+        panel.SettingsRequested += pane => settings.Open(pane);
 
         tray = new TrayIcon(
             new TrayMenu(words, info.Name, new TrayMenuModel(), extraFeature, panel.Open, settings.Open, Quit),
@@ -312,20 +315,37 @@ internal sealed class CompositionRoot
     /// in it — under the keys each lists; the app's settings aren't theirs (<see cref="OutsideSettings"/>). The two meet
     /// only here: the windows don't know the data layer, nor it them, so neither can hold this.
     /// </summary>
-    private sealed class FileSettings(OutsideSettings file) : IExtraPaneSettings, IWindowSettings
+    /// <param name="written">Told the key after each write; none — nobody to tell.</param>
+    private sealed class FileSettings(OutsideSettings file, Action<string>? written = null) : IExtraPaneSettings, IWindowSettings
     {
         public string? GetString(string key) => file.GetString(key);
 
-        public void SetString(string key, string value) => file.SetString(key, value);
+        public void SetString(string key, string value)
+        {
+            file.SetString(key, value);
+            written?.Invoke(key);
+        }
 
         public bool? GetBool(string key) => file.GetBool(key);
 
-        public void SetBool(string key, bool value) => file.SetBool(key, value);
+        public void SetBool(string key, bool value)
+        {
+            file.SetBool(key, value);
+            written?.Invoke(key);
+        }
 
         public int? GetInt(string key) => file.GetInt(key);
 
-        public void SetInt(string key, int value) => file.SetInt(key, value);
+        public void SetInt(string key, int value)
+        {
+            file.SetInt(key, value);
+            written?.Invoke(key);
+        }
 
-        public void Remove(string key) => file.Remove(key);
+        public void Remove(string key)
+        {
+            file.Remove(key);
+            written?.Invoke(key);
+        }
     }
 }

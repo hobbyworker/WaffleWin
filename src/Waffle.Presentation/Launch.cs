@@ -15,6 +15,15 @@ public static class Launch
         "US", "UY", "VE",
     };
 
+    /// <summary>
+    /// The regions whose Portuguese is Portugal's: Portugal and the countries that follow it — the CLDR's family of pt_PT,
+    /// which macOS matches the same way. Any other Portuguese, or one with no region, is Brazil's.
+    /// </summary>
+    private static readonly IReadOnlySet<string> PortugalsPortuguese = new HashSet<string>
+    {
+        "PT", "AO", "CH", "CV", "FR", "GQ", "GW", "LU", "MO", "MZ", "ST", "TL",
+    };
+
     /// <param name="firstLaunch">Nothing kept yet — the app's first run, or the first since its settings were deleted.</param>
     /// <param name="startedAtLogin">Windows started it at sign-in, not the user.</param>
     public static bool OpensSettings(bool firstLaunch, bool startedAtLogin) => firstLaunch || !startedAtLogin;
@@ -35,8 +44,9 @@ public static class Launch
 
     /// <summary>
     /// The app's language for a language tag as Windows or the user gives it ("ko-KR", "zh-TW", "pt-PT", "es-MX") — Chinese
-    /// by its script or region, every Portuguese as Brazil's (the only one there is), Spanish as Latin America's there and
-    /// in the US and Spain's anywhere else, any other by its language; "en" when the app doesn't speak it.
+    /// by its script or region, Portuguese as Portugal's there and where its norm is followed and Brazil's anywhere else,
+    /// Spanish as Latin America's there and in the US and Spain's anywhere else, any other by its language; "en" when the
+    /// app doesn't speak it.
     /// </summary>
     public static string Match(string tag)
     {
@@ -50,7 +60,7 @@ public static class Launch
         }
         if (language == "pt")
         {
-            return "pt-BR";
+            return parts.Skip(1).Any(part => PortugalsPortuguese.Contains(part.ToUpperInvariant())) ? "pt-PT" : "pt-BR";
         }
         if (language == "es")
         {
