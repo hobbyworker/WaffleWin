@@ -61,6 +61,17 @@ public static partial class Ui
         }
     }
 
+    /// <summary>
+    /// A notice bar's title and message, set or set again: their Korean lines break at spaces only (<see cref="KoreanLines"/>),
+    /// and what is read aloud — the bar's name — is the title as written.
+    /// </summary>
+    public static void Wrapped(InfoBar bar, string title, string? message = null)
+    {
+        bar.Title = KoreanLines.KeepWordsTogether(title);
+        bar.Message = message is null ? null : KoreanLines.KeepWordsTogether(message);
+        AutomationProperties.SetName(bar, title);
+    }
+
     /// <summary>Small, dimmed text that wraps.</summary>
     public static TextBlock Caption(string text) => Text(text, "CaptionDimTextStyle", wrap: true);
 

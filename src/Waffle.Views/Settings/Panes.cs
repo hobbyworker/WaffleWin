@@ -397,12 +397,11 @@ internal static class InterfacePane
 
         var relaunch = new InfoBar
         {
-            Title = words.T("Language Changed"),
-            Message = words.T("%@ needs to relaunch to apply the change.", context.Info.Name),
             Severity = InfoBarSeverity.Informational,
             IsOpen = false,
             Margin = new Thickness(0, 8, 0, 0),
         };
+        Ui.Wrapped(relaunch, words.T("Language Changed"), words.T("%@ needs to relaunch to apply the change.", context.Info.Name));
         var relaunchNow = new Button { Content = words.T("Relaunch Now") };
         relaunchNow.Click += async (_, _) =>
         {

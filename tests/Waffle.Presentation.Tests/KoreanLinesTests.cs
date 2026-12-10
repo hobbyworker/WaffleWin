@@ -8,18 +8,18 @@ public class KoreanLinesTests
     /// <summary>한 낱말의 글자는 붙고 띄어쓰기는 그대로다.</summary>
     [Fact]
     public void AKoreanWordStaysTogether() =>
-        Assert.Equal($"후{J}원{J}이 큰 힘{J}이 됩{J}니{J}다{J}.", KoreanLines.KeepWordsTogether("후원이 큰 힘이 됩니다."));
+        Assert.Equal($"창{J}이 놓{J}일 자{J}리 미{J}리 보{J}기", KoreanLines.KeepWordsTogether("창이 놓일 자리 미리 보기"));
 
     /// <summary>한글에 붙은 라틴 글자 · 기호도 그 낱말이다 — 띄어쓰기 없는 라틴 낱말 안은 그대로.</summary>
     [Fact]
     public void WhatStandsNextToHangulStaysWithIt() =>
-        Assert.Equal($"Microsoft Store{J}에 평{J}점{J}을", KoreanLines.KeepWordsTogether("Microsoft Store에 평점을"));
+        Assert.Equal($"Windows{J}의 표{J}시 언{J}어{J}를", KoreanLines.KeepWordsTogether("Windows의 표시 언어를"));
 
     /// <summary>한글이 없는 글은 손대지 않는다 — 같은 문자열 그대로.</summary>
     [Fact]
     public void TextWithoutHangulIsLeftAsItIs()
     {
-        const string text = "If Waffle has been helpful, please rate it on the Microsoft Store.";
+        const string text = "Keep the panel open until it's closed";
         Assert.Same(text, KoreanLines.KeepWordsTogether(text));
     }
 
@@ -27,7 +27,7 @@ public class KoreanLinesTests
     [Fact]
     public void JoinedTextIsntJoinedTwice()
     {
-        var once = KoreanLines.KeepWordsTogether("와플은 무료입니다.");
+        var once = KoreanLines.KeepWordsTogether("닫을 때까지 패널 열어 두기");
         Assert.Equal(once, KoreanLines.KeepWordsTogether(once));
     }
 }
