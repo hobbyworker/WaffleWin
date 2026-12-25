@@ -74,11 +74,14 @@ public sealed class CornerPaletteWindow : ICornerPaletteView, IDisposable
         timer.IsRepeating = false;
         // Kept until it fires: nothing else holds a one-shot timer.
         pending.Add(timer);
-        timer.Tick += (_, _) =>
+        // Taken off as it fires: a handler that holds its own timer keeps both for good.
+        void Fired(DispatcherQueueTimer sender, object args)
         {
+            timer.Tick -= Fired;
             pending.Remove(timer);
             action();
-        };
+        }
+        timer.Tick += Fired;
         timer.Start();
     }
 

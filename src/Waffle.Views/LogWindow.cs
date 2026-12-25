@@ -171,7 +171,7 @@ internal sealed partial class LogWindow : Window
         KeepOnTop(opener.AlwaysOnTop);
 
         log.RowsChanged += RowsChanged;
-        Closed += (_, _) => log.RowsChanged -= RowsChanged;
+        this.WhenClosed(() => log.RowsChanged -= RowsChanged);
         list.Loaded += (_, _) =>
         {
             scroller = FindScroller(list);

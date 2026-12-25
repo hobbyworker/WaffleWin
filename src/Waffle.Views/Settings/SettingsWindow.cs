@@ -240,7 +240,7 @@ public sealed partial class SettingsWindow : Window
             presenter.PreferredMinimumWidth = 760;
             presenter.PreferredMinimumHeight = 520;
         }
-        Closed += (_, _) => bindings.Dispose();
+        this.WhenClosed(bindings.Dispose);
         bindings.On(context.Interface, () => root.RequestedTheme = Themes.Element(context.Interface.Appearance));
     }
 
