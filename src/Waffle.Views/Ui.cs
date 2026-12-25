@@ -3,6 +3,7 @@ using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Waffle.Geometry;
 using Waffle.Presentation;
@@ -97,8 +98,10 @@ public static partial class Ui
         var shown = Wrapping(header);
         var card = new SettingsCard { Header = shown, Content = content };
         // The card names its control after its header only when the header is a string; a Korean header is a text of its
-        // own (Wrapped), so the control is named here — after the header as written — as the card would have.
-        if (shown is not string && content is DependencyObject control && string.IsNullOrEmpty(AutomationProperties.GetName(control)))
+        // own (Wrapped), so the control is named here — after the header as written — as the card would have. A button keeps
+        // the name of what it says, as in the card.
+        if (shown is not string && content is DependencyObject control and not ButtonBase
+            && string.IsNullOrEmpty(AutomationProperties.GetName(control)))
         {
             AutomationProperties.SetName(control, header);
         }
