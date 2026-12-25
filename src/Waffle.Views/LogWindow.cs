@@ -162,6 +162,7 @@ internal sealed partial class LogWindow : Window
         // "<app> Log", not "Log": the taskbar tells it from other apps' logs.
         Title = words.T("%@ Log", appName);
         SystemBackdrop = new MicaBackdrop();
+        AppWindow.TitleBar.PreferredTheme = Themes.TitleBar(theme);
         if (iconPath is not null)
         {
             AppWindow.SetIcon(iconPath);

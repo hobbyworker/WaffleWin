@@ -173,7 +173,6 @@ public sealed partial class SettingsWindow : Window
         var words = context.Words;
         dialogs = new DialogHost(words, root, WinRT.Interop.WindowNative.GetWindowHandle(this));
         root.FlowDirection = words.Flow;
-        root.RequestedTheme = Themes.Element(context.Interface.Appearance);
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(48) });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
@@ -241,7 +240,8 @@ public sealed partial class SettingsWindow : Window
             presenter.PreferredMinimumHeight = 520;
         }
         this.WhenClosed(bindings.Dispose);
-        bindings.On(context.Interface, () => root.RequestedTheme = Themes.Element(context.Interface.Appearance));
+        ShowTheme();
+        bindings.On(context.Interface, ShowTheme);
     }
 
     /// <summary>Opens the window — or brings it forward — on <paramref name="pane"/>, or where it was last.</summary>
@@ -329,6 +329,13 @@ public sealed partial class SettingsWindow : Window
         }
         navigation.Content = pane;
         context.WindowSettings.SetString(PaneKey, id);
+    }
+
+    private void ShowTheme()
+    {
+        var theme = Themes.Element(context.Interface.Appearance);
+        root.RequestedTheme = theme;
+        AppWindow.TitleBar.PreferredTheme = Themes.TitleBar(theme);
     }
 
     private double DisplayScale() => WindowForeground.Scale(this);

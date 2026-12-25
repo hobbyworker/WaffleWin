@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Waffle.Presentation;
 using Windows.UI;
@@ -15,6 +16,18 @@ public static class Themes
         AppearanceMode.Light => ElementTheme.Light,
         AppearanceMode.Dark => ElementTheme.Dark,
         AppearanceMode.System => ElementTheme.Default,
+        _ => throw new UnreachableException(),
+    };
+
+    /// <summary>
+    /// The theme of a window's title bar, its caption buttons with it, over content in <paramref name="theme"/> — left to
+    /// Windows, the buttons keep the system's app mode and vanish over content of the other one.
+    /// </summary>
+    public static TitleBarTheme TitleBar(ElementTheme theme) => theme switch
+    {
+        ElementTheme.Light => TitleBarTheme.Light,
+        ElementTheme.Dark => TitleBarTheme.Dark,
+        ElementTheme.Default => TitleBarTheme.UseDefaultAppMode,
         _ => throw new UnreachableException(),
     };
 
