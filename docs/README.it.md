@@ -55,7 +55,7 @@ Waffle funziona su macOS e su Windows. Ogni edizione è realizzata a parte per i
 
 ## Download
 
-Ottienila dal [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) oppure scarica il programma di installazione per il tuo PC (x64 o ARM64) da [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Il programma di installazione non è firmato, quindi la prima volta che lo apri compare “Windows ha protetto il PC”: scegli *Ulteriori informazioni*, poi *Esegui comunque*. Non servono diritti di amministratore, e l’app si aggiorna da sola. Se la scarichi dal Microsoft Store, quell’avviso non compare, e gli aggiornamenti li gestisce lo Store.
+Ottienila dal [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) oppure scarica il programma di installazione per il tuo PC (x64 o ARM64) da [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Il programma di installazione non è firmato, quindi la prima volta che lo apri compare “PC protetto da Windows”: scegli *Ulteriori informazioni*, poi *Esegui comunque*. Non servono diritti di amministratore, e l’app si aggiorna da sola. Se la scarichi dal Microsoft Store, quell’avviso non compare, e gli aggiornamenti li gestisce lo Store.
 
 ## Requisiti
 

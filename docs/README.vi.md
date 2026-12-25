@@ -48,7 +48,7 @@ Waffle chạy trên macOS và Windows. Mỗi bản được làm riêng cho hệ
 
 ## Tải về
 
-Tải từ [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3), hoặc tải trình cài đặt phù hợp với PC của bạn (x64 hoặc ARM64) từ [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Trình cài đặt không được ký, nên lần đầu mở, Windows sẽ hiện “Windows đã bảo vệ PC của bạn”. Hãy chọn *Thông tin thêm*, rồi chọn *Vẫn chạy*. Không cần quyền quản trị, và ứng dụng tự cập nhật. Nếu tải từ Microsoft Store thì thông báo này không hiện ra, và Store sẽ lo việc cập nhật.
+Tải từ [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3), hoặc tải trình cài đặt phù hợp với PC của bạn (x64 hoặc ARM64) từ [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest). Trình cài đặt không được ký, nên lần đầu mở, Windows sẽ hiện “Windows đã bảo vệ PC của bạn” (Windows protected your PC). Hãy chọn *Thông tin thêm* (More info), rồi chọn *Vẫn chạy* (Run anyway). Không cần quyền quản trị, và ứng dụng tự cập nhật. Nếu tải từ Microsoft Store thì thông báo này không hiện ra, và Store sẽ lo việc cập nhật.
 
 ## Yêu cầu
 

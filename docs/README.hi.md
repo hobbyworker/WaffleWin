@@ -48,7 +48,7 @@ Waffle macOS और Windows पर चलता है। हर संस्क
 
 ## डाउनलोड
 
-इसे [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) से लें, या [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest) से अपने PC के लिए इंस्टॉलर (x64 या ARM64) डाउनलोड करें। इंस्टॉलर साइन किया हुआ नहीं है, इसलिए उसे पहली बार खोलने पर Windows बताता है कि उसने आपके PC को सुरक्षित किया: *अधिक जानकारी* चुनें, फिर *फिर भी चलाएँ*। व्यवस्थापक अधिकारों की ज़रूरत नहीं पड़ती, और ऐप खुद को अपडेट रखता है। इसके बजाय Microsoft Store से लें, तो यह संदेश नहीं दिखेगा; तब अपडेट Store करता है।
+इसे [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) से लें, या [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest) से अपने PC के लिए इंस्टॉलर (x64 या ARM64) डाउनलोड करें। इंस्टॉलर साइन किया हुआ नहीं है, इसलिए उसे पहली बार खोलने पर Windows बताता है कि उसने आपके PC को सुरक्षित किया: *और जानकारी* (More info) चुनें, फिर *कैसे भी चलाएँ* (Run anyway)। व्यवस्थापक अधिकारों की ज़रूरत नहीं पड़ती, और ऐप खुद को अपडेट रखता है। इसके बजाय Microsoft Store से लें, तो यह संदेश नहीं दिखेगा; तब अपडेट Store करता है।
 
 ## आवश्यकताएँ
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
 using Waffle.Presentation;
 
 namespace Waffle.Views;
@@ -45,6 +46,9 @@ public sealed class TrayMenu(
         TrayTooltip.Marked => feature?.Mark ?? name,
         _ => throw new UnreachableException(),
     };
+
+    /// <summary>Whether the menu lies right to left — Windows lays out a Win32 menu the way it is asked, not as its words read.</summary>
+    public bool RightToLeft => words.Flow == FlowDirection.RightToLeft;
 
     /// <summary>The menu, top to bottom; null is a separator.</summary>
     public IReadOnlyList<TrayMenuItem?> Items()
@@ -103,6 +107,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
     private const uint TpmRightButton = 0x0002;
     private const uint TpmNoNotify = 0x0080;
     private const uint TpmReturnCmd = 0x0100;
+    private const uint TpmLayoutRtl = 0x8000;
     private const nint IdiApplication = 32512;
     private const uint ImageIcon = 1;
     private const uint LrLoadFromFile = 0x0010;
@@ -111,7 +116,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
 
     private readonly DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
     private readonly Action clicked;
-    private readonly Func<IReadOnlyList<TrayMenuItem?>> menu;
+    private readonly TrayMenu menu;
     private readonly Action activated;
     private readonly nint window;
     private readonly nint icon;
@@ -131,7 +136,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
     {
         tooltip = menu.Tooltip;
         this.clicked = clicked;
-        this.menu = menu.Items;
+        this.menu = menu;
         this.activated = activated;
         var module = GetModuleHandleW(null);
         fixed (char* name = ClassName)
@@ -216,7 +221,7 @@ public sealed unsafe partial class TrayIcon : IDisposable
 
     private void ShowMenu()
     {
-        var items = menu();
+        var items = menu.Items();
         var popup = CreatePopupMenu();
         for (var index = 0; index < items.Count; index++)
         {
@@ -227,7 +232,8 @@ public sealed unsafe partial class TrayIcon : IDisposable
         _ = GetCursorPos(out var point);
         // In front first, or the menu stays up when the user clicks elsewhere.
         _ = SetForegroundWindow(window);
-        var chosen = TrackPopupMenuEx(popup, TpmReturnCmd | TpmRightButton | TpmNoNotify, point.X, point.Y, window, 0);
+        var flags = TpmReturnCmd | TpmRightButton | TpmNoNotify | (menu.RightToLeft ? TpmLayoutRtl : 0);
+        var chosen = TrackPopupMenuEx(popup, flags, point.X, point.Y, window, 0);
         _ = PostMessageW(window, WmNull, 0, 0);
         _ = DestroyMenu(popup);
         if (chosen > 0 && chosen <= items.Count && items[chosen - 1] is { } picked)

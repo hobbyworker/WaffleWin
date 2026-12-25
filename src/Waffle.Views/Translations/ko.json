@@ -4,7 +4,7 @@
   "%@ uses the following open source packages. Below is the original license each package publishes in its source repository.": "%@은 다음 오픈소스 패키지를 사용합니다. 아래는 각 패키지가 소스 저장소에 게시한 라이선스 원문입니다.",
   "%@ · grid %@ · area %@ · screen %@ · window %@ → %@": "%1$@ · 격자 %2$@ · 영역 %3$@ · 화면 %4$@ · 창 %5$@ → %6$@",
   "%@ · grid %@ · area %@ · screen %@ · window %@ → %@, took %@": "%1$@ · 격자 %2$@ · 영역 %3$@ · 화면 %4$@ · 창 %5$@ → %6$@, 결과 %7$@",
-  "A global shortcut works anywhere. Turned off, it works only while the grid panel has focus.": "전역 단축키는 어디서든 먹습니다. 끄면 격자 패널에 포커스가 있을 때만 먹습니다.",
+  "A global shortcut works anywhere. Turned off, it works only while the grid panel has focus.": "전역 단축키는 어디서든 동작합니다. 끄면 격자 패널에 포커스가 있을 때만 동작합니다.",
   "About": "정보",
   "Add": "추가",
   "All settings reset": "모든 설정을 초기화함",

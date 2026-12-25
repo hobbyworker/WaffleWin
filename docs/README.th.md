@@ -42,7 +42,7 @@ Waffle ใช้งานได้บน macOS และ Windows แต่ละ
 
 ## ดาวน์โหลด
 
-รับได้จาก [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) หรือดาวน์โหลดตัวติดตั้งที่ตรงกับพีซีของคุณ (x64 หรือ ARM64) จาก [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest) ตัวติดตั้งไม่ได้ลงนาม เมื่อเปิดครั้งแรก Windows จึงแสดง “Windows ได้ป้องกันพีซีของคุณ” ให้เลือก *ข้อมูลเพิ่มเติม* แล้วเลือก *เรียกใช้ต่อไป* ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ และแอปจะอัปเดตตัวเอง ถ้ารับจาก Microsoft Store แทน จะไม่เห็นข้อความนั้น และ Store จะเป็นผู้อัปเดตให้
+รับได้จาก [Microsoft Store](https://apps.microsoft.com/detail/9N6WMZN1R1R3) หรือดาวน์โหลดตัวติดตั้งที่ตรงกับพีซีของคุณ (x64 หรือ ARM64) จาก [Releases](https://github.com/hobbyworker/WaffleWin/releases/latest) ตัวติดตั้งไม่ได้ลงนาม เมื่อเปิดครั้งแรก Windows จึงแสดง “Windows ได้ป้องกันพีซีของคุณ” (Windows protected your PC) ให้เลือก *ข้อมูลเพิ่มเติม* (More info) แล้วเลือก *ยืนยันการเรียกใช้* (Run anyway) ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ และแอปจะอัปเดตตัวเอง ถ้ารับจาก Microsoft Store แทน จะไม่เห็นข้อความนั้น และ Store จะเป็นผู้อัปเดตให้
 
 ## ข้อกำหนด
 
